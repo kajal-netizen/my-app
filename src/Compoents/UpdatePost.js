@@ -1,46 +1,72 @@
 import React, { useState } from "react";
-import { useMutation } from "react-query";
+import { useMutation } from "@tanstack/react-query";
 import axios from "axios";
+import "./UpdatePost.css";
 
-const UpdatePost = () => {
-  const [title, setTitle] = useState("");
-  const [body, setBody] = useState("");
 
-  const mutation = useMutation((updatedPost) =>
-    axios.put("https://jsonplaceholder.typicode.com/posts/1", updatedPost)
+const UpdatePost = ({ defaultTitle, defaultBody, onSubmit }) => {
+  const [title, setTitle] = useState(defaultTitle || "");
+  const [body, setBody] = useState(defaultBody || "");
+
+  const mutation = useMutation(
+    (updatedPost) =>
+      axios.put("https://jsonplaceholder.typicode.com/posts/1", updatedPost),
+    {
+      onSuccess: () => {
+        if (onSubmit) {
+          onSubmit({ title, body });
+        }
+      },
+    }
   );
 
   const submitData = () => {
     mutation.mutate({ title, body });
   };
 
-  if (mutation.isLoading) {
-    return <span>Updating...</span>;
-  }
-
-  if (mutation.isError) {
-    return <span>Error: {mutation.error.message}</span>;
-  }
-
-  if (mutation.isSuccess) {
-    return <span>Post updated!</span>;
-  }
-
   return (
-    <div>
-      <input
-        type="text"
-        value={title}
-        onChange={(e) => setTitle(e.target.value)}
-        placeholder="Title"
-      />
-      <input
-        type="text"
-        value={body}
-        onChange={(e) => setBody(e.target.value)}
-        placeholder="Body"
-      />
-      <button onClick={submitData}>Update</button>
+    <div className="update-post-card">
+      <h2 className="update-post-title">Update Post</h2>
+
+      <div className="update-post-fields">
+        <input
+          type="text"
+          value={title}
+          onChange={(e) => setTitle(e.target.value)}
+          placeholder="Title"
+          className="input input-pill"
+        />
+
+        <input
+          type="text"
+          value={body}
+          onChange={(e) => setBody(e.target.value)}
+          placeholder="Body"
+          className="input input-regular"
+        />
+      </div>
+
+      <button
+        onClick={submitData}
+        disabled={mutation.isLoading}
+        className="btn-primary"
+      >
+        {mutation.isLoading ? "Updating..." : "Update"}
+      </button>
+
+      <div className="update-post-status">
+        {mutation.isError && (
+          <span className="status-error">
+            Error: {mutation.error.message}
+          </span>
+        )}
+
+        {mutation.isSuccess && (
+          <span className="status-success">
+            Post updated! Title: <b>{title}</b>, Body: <b>{body}</b>
+          </span>
+        )}
+      </div>
     </div>
   );
 };
